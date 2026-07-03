@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Techfest 2026 | Nexus</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            background-color: #050505;
+            color: #fff;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            overflow-x: hidden;
+        }
+        #webgl-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .content-section {
+            position: relative;
+            z-index: 2;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            box-sizing: border-box;
+        }
+        /* Fancy Title Styling */
+        .fancy-name {
+            background: linear-gradient(45deg, #00ffcc, #0077ff, #ff0077);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientMove 6s ease infinite;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="webgl-container"></div>
+
+    <main>
+        <section class="content-section">
+            <h1 class="text-5xl md:text-8xl font-black tracking-tighter mb-4 text-center">
+                TECHFEST <span class="text-cyan-400">NEXUS</span>
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-400 max-w-md text-center mb-8">
+                Where imagination meets innovation. Scroll to enter the core.
+            </p>
+            <div class="animate-bounce text-cyan-400 text-3xl">↓</div>
+        </section>
+
+        <section class="content-section">
+            <div class="max-w-4xl w-full bg-black/40 backdrop-blur-md p-8 rounded-2xl border border-cyan-500/20 shadow-2xl">
+                <h2 class="text-3xl md:text-5xl font-bold mb-4 text-cyan-400">The Quantum Core</h2>
+                <p class="text-gray-300 text-lg leading-relaxed">
+                    Experience state-of-the-art competitive hackathons, robotics gridirons, and technical symposiums. Move your mouse to warp the energy field floating behind this text.
+                </p>
+            </div>
+        </section>
+
+        <section class="content-section">
+            <div class="text-center">
+                <p class="text-sm uppercase tracking-widest text-gray-500 mb-2">Chief Architect</p>
+                <h2 class="text-4xl md:text-6xl fancy-name mb-4">✨ Aashish Kumar ✨</h2>
+                <p class="text-gray-400">Techfest © 2026. All Rights Reserved.</p>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // 1. Setup Three.js Scene
+        const container = document.getElementById('webgl-container');
+        const scene = new THREE.Scene();
+        
+        // Camera
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 01, 1000);
+        camera.position.z = 5;
+
+        // Renderer
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        // 2. Create 3D Objects
+        // A futuristic wireframe torus knot
+        const geometry = new THREE.TorusKnotGeometry(1.2, 0.4, 120, 16);
+        const material = new THREE.MeshBasicMaterial({
+            color: 0x00ffcc,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.6
+        });
+        const mesh = new THREE.Mesh(geometry, material);
+        scene.add(mesh);
+
+        // Background Particle Field
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 500;
+        const posArray = new Float32Array(particlesCount * 3);
+
+        for(let i=0; i < particlesCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 15;
+        }
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.03,
+            color: 0x0077ff
+        });
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+
+        // 3. Mouse Interaction Track
+        let mouseX = 0;
+        let mouseY = 0;
+        window.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth) - 0.5;
+            mouseY = (e.clientY / window.innerHeight) - 0.5;
+        });
+
+        // 4. GSAP Scroll Animations
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Timeline to morph the 3D scene on scroll
+        const tl = gsap.timeline({
+            scrollTrigger: {
+                trigger: "main",
+                start: "top top",
+                end: "bottom bottom",
+                scrub: 1, // Smoothly ties animation to scrollbar
+            }
+        });
+
+        // Animate the 3D object properties based on scroll position
+        tl.to(mesh.position, { x: 2, z: 1, ease: "none" })
+          .to(mesh.rotation, { x: 3, y: 1.5, ease: "none" }, 0)
+          .to(material, { color: 0xff0077, ease: "none" }, 0)
+          .to(mesh.position, { x: -2, z: 0, ease: "none" })
+          .to(material, { color: 0x0077ff, ease: "none" });
+
+        // 5. Animation Render Loop
+        const clock = new THREE.Clock();
+
+        const animate = () => {
+            const elapsedTime = clock.getElapsedTime();
+
+            // Auto rotation + gentle mouse follow effect
+            mesh.rotation.y += 0.005;
+            mesh.rotation.x += mouseX * 0.5;
+            mesh.rotation.y += mouseY * 0.5;
+
+            particlesMesh.rotation.y = elapsedTime * 0.05;
+
+            // Render
+            renderer.render(scene, camera);
+            requestAnimationFrame(animate);
+        };
+        animate();
+
+        // 6. Handle Window Resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
